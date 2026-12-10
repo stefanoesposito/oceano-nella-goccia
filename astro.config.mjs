@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Cambia "site" quando colleghi il dominio definitivo su Cloudflare
 export default defineConfig({
-  site: 'https://oceano-nella-goccia.stexpo.workers.dev',
+  site: 'https://oceano-nella-goccia.pages.dev',
   trailingSlash: 'always',
   integrations: [sitemap()],
 });

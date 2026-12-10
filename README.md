@@ -50,7 +50,7 @@ src/
 
 ## Deploy
 
-Cloudflare Workers (Static Assets): build command `npm run build`, deploy command `npx wrangler deploy` (configurazione in `wrangler.jsonc`).
+Cloudflare Pages: framework preset Astro, build command `npm run build`, output directory `dist`. Online su https://oceano-nella-goccia.pages.dev
 
 ---
 
