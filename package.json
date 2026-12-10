@@ -12,6 +12,7 @@
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "astro": "^7.5.0",
+    "mediabunny": "^1.66.7",
     "three": "^0.187.0"
   }
 }

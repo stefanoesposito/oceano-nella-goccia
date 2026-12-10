@@ -177,36 +177,68 @@ function drawFrame(g,lx,P,cache,q,rt,t){
 function fitsReel(q){return !!q&&plan(q).ok;}
 function syncReel(){$('#reel').hidden=!(dl&&cur>=0&&fitsReel(Q[cur]));}
 function recMsg(s){$('#recmsg').textContent=s;}
+/* Encoder: WebCodecs + mediabunny scrive un MP4 vero, con la durata giusta nell'intestazione
+   (MediaRecorder produce file "a frammenti" che Instagram e WhatsApp tagliano ai primi secondi). */
+const FPS=30;
+async function makeEncoder(cv){
+  if(window.VideoEncoder){
+    try{
+      const M=await import('mediabunny');
+      if(await M.canEncodeVideo('avc',{width:RW,height:RH})){
+        const target=new M.BufferTarget();
+        const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target});
+        const src=new M.CanvasSource(cv,{codec:'avc',bitrate:8e6,keyFrameInterval:1});
+        output.addVideoTrack(src,{frameRate:FPS});
+        await output.start();
+        let last=-1,pending=Promise.resolve(),busy=false;
+        return{
+          start(){},
+          frame(t){const k=Math.round(t*FPS);if(k<=last||busy)return;last=k;busy=true;
+            pending=src.add(k/FPS,1/FPS).finally(()=>{busy=false;});},
+          async stop(){await pending;await output.finalize();return new Blob([target.buffer],{type:'video/mp4'});}
+        };
+      }
+    }catch(e){console.log('WebCodecs non disponibile, uso MediaRecorder',e);}
+  }
+  const mt=pickMime();
+  const mr=new MediaRecorder(cv.captureStream(FPS),mt?{mimeType:mt,videoBitsPerSecond:9e6}:{videoBitsPerSecond:9e6});
+  const parts=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
+  return{
+    start(){mr.start(250);},
+    frame(){},
+    stop(){return new Promise(r=>{mr.onstop=()=>r(new Blob(parts,{type:mt?mt.split(';')[0]:'video/webm'}));mr.stop();});}
+  };
+}
 $('#reel').onclick=async()=>{
   if(recBusy||!sea||cur<0||!fitsReel(Q[cur]))return;recBusy=true;
-  const q=Q[cur];
+  const q=Q[cur],pill=$('#recpill');
+  pill.hidden=false;pill.textContent='● Preparo la scena…';$('#bar').classList.add('busy');
+  const fail=()=>{recBusy=false;pill.hidden=true;$('#bar').classList.remove('busy');
+    $('#toast').textContent='Registrazione non disponibile qui';$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),2000);};
   try{await document.fonts.load('italic 60px "Cormorant Garamond"');await document.fonts.load('500 46px "Cormorant Garamond"');}catch(e){}
   const P=plan(q),cache=cacheText(P.L),T=P.T;
   const cv=document.createElement('canvas');cv.width=RW;cv.height=RH;const g=cv.getContext('2d');
   const lc=document.createElement('canvas');lc.width=RW;lc.height=RH;const lx=lc.getContext('2d');
-  const mt=pickMime();
-  let mr;try{mr=new MediaRecorder(cv.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:9e6}:{videoBitsPerSecond:9e6});}
-  catch(e){recBusy=false;$('#toast').textContent='Registrazione non disponibile qui';$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),2000);return;}
-  const parts=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
-  const pill=$('#recpill');pill.hidden=false;pill.textContent='● Preparo la scena…';$('#bar').classList.add('busy');
+  let enc;try{enc=await makeEncoder(cv);}catch(e){console.log(e);return fail();}
   let t0=null,tc=0,reveal=null,dropped=false,done=false;
-  mr.onstop=()=>{
-    pill.hidden=true;$('#bar').classList.remove('busy');recBusy=false;
-    const type=mt?mt.split(';')[0]:'video/webm';recBlob=new Blob(parts,{type});
-    recName='oceano-nella-goccia-'+q.id+(type.includes('mp4')?'.mp4':'.webm');
+  const finish=async()=>{
+    let blob;try{blob=await enc.stop();}catch(e){console.log(e);return fail();}
+    pill.hidden=true;$('#bar').classList.remove('busy');recBusy=false;recBlob=blob;
+    recName='oceano-nella-goccia-'+q.id+(blob.type.includes('mp4')?'.mp4':'.webm');
     if(recURL)URL.revokeObjectURL(recURL);recURL=URL.createObjectURL(recBlob);
     $('#recshare').hidden=!canShareFile();
     $('#recvid').src=recURL;recMsg('Ecco il tuo reel di '+T+' secondi.');$('#recbox').hidden=false;$('#recvid').play().catch(()=>{});
   };
   await sea.startRec(720,1280,(src,now)=>{
     if(done)return;
-    if(t0===null){t0=now;mr.start(250);}
-    const t=(now-t0)/1000;tc=t;
+    if(t0===null){t0=now;enc.start();}
+    const t=Math.min((now-t0)/1000,T);tc=t;
     if(!dropped&&t>.9){if(sea.drop(()=>{reveal=tc;}))dropped=true;else if(reduce||t>4){dropped=true;reveal=t;}}
     g.globalAlpha=1;g.drawImage(src,0,0,RW,RH);
     drawFrame(g,lx,P,cache,q,reveal===null?-1:t-reveal,t);
+    enc.frame(t);
     pill.textContent='● Registrazione '+Math.max(0,Math.ceil(T-t))+' s';
-    if(t>=T){done=true;sea.stopRec();setTimeout(()=>mr.stop(),120);}
+    if(t>=T){done=true;sea.stopRec();setTimeout(finish,120);}
   });
 };
 $('#recclose').onclick=()=>{$('#recbox').hidden=true;$('#recvid').pause();};
