@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /g/
 
-Sitemap: https://oceano-nella-goccia.pages.dev/sitemap-index.xml
+Sitemap: https://oceano-nella-goccia.stexpo.workers.dev/sitemap-index.xml

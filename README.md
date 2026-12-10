@@ -50,7 +50,7 @@ src/
 
 ## Deploy
 
-Cloudflare Pages: build command `npm run build`, output directory `dist`.
+Cloudflare Workers (Static Assets): build command `npm run build`, deploy command `npx wrangler deploy` (configurazione in `wrangler.jsonc`).
 
 ---
 
