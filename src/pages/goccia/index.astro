@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { authors, authorUrl, quotes } from '../../lib/quotes.js';
+const list = authors();
+---
+<Base title="Tutti gli autori · L'Oceano nella Goccia" description={`${list.length} autori e ${quotes.length} citazioni: mistici, filosofi, poeti e saggi raccolti da NowHere dal 1999.`} scroll>
+  <main class="page">
+    <a class="back" href="/">← Torna all'oceano</a>
+    <h1>Tutti gli autori</h1>
+    <p class="meta">{list.length} autori · {quotes.length} gocce</p>
+    <ul class="cols">
+      {list.map((au) => (
+        <li><a href={authorUrl(au.slug)}>{au.name}<small>{au.quotes.length} {au.quotes.length === 1 ? 'goccia' : 'gocce'}</small></a></li>
+      ))}
+    </ul>
+  </main>
+</Base>

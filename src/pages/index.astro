@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Ocean from '../components/Ocean.astro';
+import { quotes } from '../lib/quotes.js';
+---
+<Base
+  title="L'Oceano nella Goccia — gocce di saggezza universale"
+  description={`Oltre ${Math.floor(quotes.length / 100) * 100} citazioni spirituali e filosofiche raccolte da NowHere dal 1999, in un oceano notturno in 3D: Meister Eckhart, Nisargadatta, Rumi, U.G. Krishnamurti e molti altri.`}
+  jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: "L'Oceano nella Goccia", inLanguage: 'it', author: { '@type': 'Person', name: 'Stefano Esposito', alternateName: 'NowHere' } }}
+>
+  <Ocean />
+</Base>

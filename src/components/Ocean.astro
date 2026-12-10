@@ -1,0 +1,72 @@
+---
+import { quotes } from '../lib/quotes.js';
+interface Props { quote?: { id: number; a: string; f: string; t: string } }
+const { quote } = Astro.props;
+const total = quotes.length;
+---
+<canvas id="sea" aria-hidden="true"></canvas>
+<div class="veil"></div>
+
+<section id="intro">
+  <div class="stack-top">
+    <p class="dedica">Al tuo cuore, che è l'alfa-omega</p>
+    {quote ? <p class="h1">L'Oceano <span>nella Goccia</span></p> : <h1>L'Oceano <span>nella Goccia</span></h1>}
+    <p class="sub">Gocce di saggezza universale che svelano oceani sconfinati…</p>
+    <button class="enter" id="enter" disabled>Entra</button>
+    <span class="loading" id="loading">Raccolgo le gocce…</span>
+  </div>
+  <p class="sign">Webmaster: <b>Stefano Esposito (NowHere)</b> · dal 1999</p>
+</section>
+
+<main id="stage" aria-live="polite">
+  <article id="quote">
+    {quote ? (
+      <>
+        <h1 id="qt">{quote.t}</h1>
+        <p id="qa">— <a href={`/goccia/${(quote as any).as}/`}>{quote.a}</a>{quote.f && <span class="src"> ({quote.f})</span>}<span id="qn">goccia {quote.id} di {total}</span></p>
+      </>
+    ) : (
+      <>
+        <p id="qt"></p>
+        <p id="qa"></p>
+      </>
+    )}
+  </article>
+</main>
+
+<nav id="bar" aria-label="Controlli">
+  <button class="b" id="prev" aria-label="Goccia precedente">←</button>
+  <button class="b main" id="next">Un'altra goccia</button>
+  <button class="b" id="mine" aria-pressed="false" title="Solo i pensieri di NowHere">NowHere</button>
+  <button class="b" id="copy">Copia</button>
+  <button class="b" id="reel" hidden title="Video verticale per storie e reel">Reel</button>
+  <button class="b" id="open">Archivio</button>
+</nav>
+<div class="toast" id="toast">Copiata</div>
+
+<div id="recpill" hidden aria-live="polite"></div>
+<div id="recbox" hidden role="dialog" aria-modal="true" aria-label="Il tuo reel">
+  <div class="in">
+    <video id="recvid" playsinline muted loop autoplay></video>
+    <p id="recmsg">Ecco il tuo reel.</p>
+    <div class="row">
+      <button class="b main" id="recshare" hidden>Condividi</button>
+      <button class="b main" id="recsave">Scarica</button>
+      <button class="b" id="recclose">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<aside id="arch" aria-label="Archivio delle citazioni" aria-hidden="true">
+  <div class="ah">
+    <h2>Archivio <button class="b" id="close" aria-label="Chiudi archivio">✕</button></h2>
+    <input id="q" type="search" placeholder="Cerca una parola o un autore…" autocomplete="off">
+    <span id="count"></span>
+    <a class="all" href="/goccia/">Tutti gli autori →</a>
+  </div>
+  <ul id="list"></ul>
+</aside>
+
+<script>
+  import '../scripts/app.js';
+</script>

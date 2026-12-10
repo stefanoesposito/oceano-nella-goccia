@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Ocean from '../../../components/Ocean.astro';
+import { quotes, excerpt } from '../../../lib/quotes.js';
+
+export function getStaticPaths() {
+  return quotes.map((q) => ({ params: { autore: q.as, goccia: `${q.s}-${q.id}` }, props: { q } }));
+}
+const { q } = Astro.props;
+const title = `“${excerpt(q.t, 70)}” — ${q.a} · L'Oceano nella Goccia`;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Quotation',
+  text: q.t,
+  inLanguage: 'it',
+  creator: q.a === 'Anonimo' ? undefined : { '@type': 'Person', name: q.a === 'NowHere' ? 'Stefano Esposito (NowHere)' : q.a },
+  isPartOf: { '@type': 'WebSite', name: "L'Oceano nella Goccia" },
+};
+---
+<Base title={title} description={`${excerpt(q.t)} — ${q.a}`} jsonld={jsonld} bodyId={q.id}>
+  <Ocean quote={q} />
+</Base>

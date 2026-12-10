@@ -1,0 +1,11 @@
+---
+import { quotes, quoteUrl } from '../../lib/quotes.js';
+export function getStaticPaths() {
+  return quotes.map((q) => ({ params: { id: String(q.id) }, props: { url: quoteUrl(q) } }));
+}
+const { url } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>L'Oceano nella Goccia</title>
+<meta http-equiv="refresh" content={`0; url=${url}`}><link rel="canonical" href={url}><meta name="robots" content="noindex"></head>
+<body><a href={url}>Vai alla goccia</a></body></html>

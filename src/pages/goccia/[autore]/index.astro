@@ -1,0 +1,25 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { authors, quoteUrl, excerpt } from '../../../lib/quotes.js';
+
+export function getStaticPaths() {
+  return authors().map((au) => ({ params: { autore: au.slug }, props: { au } }));
+}
+const { au } = Astro.props;
+const n = au.quotes.length;
+const title = au.name === 'NowHere'
+  ? "NowHere — i pensieri originali · L'Oceano nella Goccia"
+  : `Frasi e citazioni di ${au.name} · L'Oceano nella Goccia`;
+---
+<Base title={title} description={`${n} ${n === 1 ? 'citazione' : 'citazioni'} di ${au.name}: ${excerpt(au.quotes[0].t, 110)}`} scroll>
+  <main class="page">
+    <a class="back" href="/goccia/">← Tutti gli autori</a>
+    <h1>{au.name}</h1>
+    <p class="meta">{n} {n === 1 ? 'goccia' : 'gocce'} · <a class="back" href="/">torna all'oceano</a></p>
+    <ol>
+      {au.quotes.map((q) => (
+        <li><a href={quoteUrl(q)}>{excerpt(q.t, 220)}{q.f && <small>{q.f}</small>}</a></li>
+      ))}
+    </ol>
+  </main>
+</Base>

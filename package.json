@@ -1,0 +1,17 @@
+{
+  "name": "oceano-nella-goccia",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "astro": "^7.5.0",
+    "three": "^0.187.0"
+  }
+}
