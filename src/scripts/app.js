@@ -132,7 +132,7 @@ function layout(g,q){
 const mg=document.createElement('canvas').getContext('2d');
 function plan(q){
   const L=layout(mg,q),dist=Math.max(0,L.authorY+46+40-BOT);
-  const T=dist?Math.max(15,Math.ceil(1.8+3.5+dist/SPEED+5)):15;
+  const T=dist?Math.max(15,Math.ceil(2+dist/SPEED+4)):15;
   return{L,dist,T,ok:T<=60};
 }
 function glyph(g,txt,x,y,a,font,fill,sw){if(a<=0)return;g.globalAlpha=Math.min(a,1);g.font=font;
@@ -144,34 +144,24 @@ function cacheText(L){
   const f='italic '+L.size+'px '+SERIF;for(const w of L.words)glyph(x,w.w,w.x,w.y,1,f,'#e9eff7',7);
   return c;
 }
-function drawFrame(g,lx,P,cache,q,rt,t){
-  const {L,dist,T}=P;
-  lx.clearRect(0,0,RW,RH);lx.textBaseline='alphabetic';lx.lineJoin='round';
-  if(rt>=0){
-    const off=dist?Math.min(Math.max((rt-3.5)*SPEED,0),dist):0;
-    const animEnd=Math.min(L.n*.06,2.4)+1.1;
-    if(rt<animEnd){const f='italic '+L.size+'px '+SERIF;
-      for(const w of L.words){const y=w.y-off;if(y<RH*.25||y>RH+80)continue;
-        const p=Math.min(Math.max((rt-Math.min(w.i*.06,2.4))/1.1,0),1),e=1-Math.pow(1-p,3);
-        glyph(lx,w.w,w.x,y+(1-e)*16,e,f,'#e9eff7',7);}}
-    else{lx.globalAlpha=1;lx.drawImage(cache,0,-off);}
-    const ap=Math.min(Math.max((rt-Math.min(L.n*.06,2.4)-.4)/1.2,0),1);
-    lx.textAlign='center';
-    glyph(lx,'— '+q.a,RW/2,L.authorY+46-off,ap,'500 46px '+SERIF,q.a==='NowHere'?'#e8d98a':'#8be6ff',6);
-    lx.textAlign='left';lx.globalAlpha=1;
-    if(dist){lx.save();lx.globalCompositeOperation='destination-in';
-      const gr=lx.createLinearGradient(0,0,0,RH),s=v=>v/RH;
-      gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(s(RH*.28),'rgba(0,0,0,0)');gr.addColorStop(s(RH*.36),'#000');
-      gr.addColorStop(s(BOT-50),'#000');gr.addColorStop(s(BOT+60),'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0)');
-      lx.fillStyle=gr;lx.fillRect(0,0,RW,RH);lx.restore();}
-  }
-  // niente nero: alla fine testo e firma svaniscono sul mare, così l'ultimo fotogramma ritorna come il primo (loop)
-  const out=Math.min(Math.max((T-.2-t)/1.2,0),1);
-  g.globalAlpha=out;g.drawImage(lx.canvas,0,0);g.globalAlpha=1;
+/* Citazione e firma sempre visibili, dal primo all'ultimo fotogramma: si legge subito
+   (anteprima di WhatsApp, storie) e il loop è continuo. Le gocce lunghe scorrono lentamente. */
+function drawFrame(g,lx,P,cache,q,t){
+  const {L,dist}=P;
+  const off=dist?Math.min(Math.max((t-2)*SPEED,0),dist):0;
+  lx.clearRect(0,0,RW,RH);lx.globalAlpha=1;lx.drawImage(cache,0,-off);
+  lx.textBaseline='alphabetic';lx.lineJoin='round';lx.textAlign='center';
+  glyph(lx,'— '+q.a,RW/2,L.authorY+46-off,1,'500 46px '+SERIF,q.a==='NowHere'?'#e8d98a':'#8be6ff',6);
+  lx.textAlign='left';lx.globalAlpha=1;
+  if(dist){lx.save();lx.globalCompositeOperation='destination-in';
+    const gr=lx.createLinearGradient(0,0,0,RH),s=v=>v/RH;
+    gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(s(RH*.28),'rgba(0,0,0,0)');gr.addColorStop(s(RH*.36),'#000');
+    gr.addColorStop(s(BOT-50),'#000');gr.addColorStop(s(BOT+60),'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0)');
+    lx.fillStyle=gr;lx.fillRect(0,0,RW,RH);lx.restore();}
+  g.globalAlpha=1;g.drawImage(lx.canvas,0,0);
   g.save();g.textBaseline='alphabetic';g.lineJoin='round';g.textAlign='center';
-  const sp=Math.min(Math.max((t-(T-5))/1.5,0),1)*out;
-  glyph(g,"L'Oceano nella Goccia",RW/2,RH-190,sp,'italic 54px '+SERIF,'#dfe7f2',6);
-  glyph(g,'pensieri raccolti da NowHere dal 1999',RW/2,RH-135,sp*.85,'30px '+SERIF,'#9fb3cc',5);
+  glyph(g,"L'Oceano nella Goccia",RW/2,RH-190,1,'italic 54px '+SERIF,'#dfe7f2',6);
+  glyph(g,'pensieri raccolti da NowHere dal 1999',RW/2,RH-135,.85,'30px '+SERIF,'#9fb3cc',5);
   g.restore();
 }
 function fitsReel(q){return !!q&&plan(q).ok;}
@@ -235,7 +225,7 @@ $('#reel').onclick=async()=>{
     const t=Math.min((now-t0)/1000,T);tc=t;
     if(!dropped&&t>.9){if(sea.drop(()=>{reveal=tc;}))dropped=true;else if(reduce||t>4){dropped=true;reveal=t;}}
     g.globalAlpha=1;g.drawImage(src,0,0,RW,RH);
-    drawFrame(g,lx,P,cache,q,reveal===null?-1:t-reveal,t);
+    drawFrame(g,lx,P,cache,q,t);
     enc.frame(t);
     pill.textContent='● Registrazione '+Math.max(0,Math.ceil(T-t))+' s';
     if(t>=T){done=true;sea.stopRec();setTimeout(finish,120);}
