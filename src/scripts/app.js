@@ -26,7 +26,7 @@ const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
 /* ---------- citazione ---------- */
 function render(i){
-  cur=i;const q=Q[i],qt=$('#qt'),qa=$('#qa');
+  cur=i;syncPrev();const q=Q[i],qt=$('#qt'),qa=$('#qa');
   qt.textContent='';qa.classList.remove('on');
   const n=q.t.length;qt.className=n<110?'s':n<300?'m':'l';
   let k=0;
@@ -50,6 +50,8 @@ function render(i){
   document.title='“'+q.t.split(/\s+/).slice(0,8).join(' ')+'…” — '+q.a+' · L\'Oceano nella Goccia';
   if(typeof syncReel==='function')syncReel();
 }
+// la freccia ← torna alla goccia precedente: spenta finché non ce n'è una
+function syncPrev(){const b=document.querySelector('#prev');if(b)b.disabled=!hist.length;}
 function pick(){
   if(!pool.length)buildPool();
   let i;do{i=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&i===cur);
@@ -95,6 +97,7 @@ function enter(){
 $('#enter').onclick=enter;
 $('#next').onclick=()=>show(pick());
 $('#prev').onclick=()=>{if(hist.length)show(hist.pop(),false);};
+syncPrev();
 addEventListener('popstate',()=>{const i=idxOfPath(location.pathname);if(i>=0&&i!==cur&&$('#intro').classList.contains('gone'))show(i,false,'none');});
 $('#mine').onclick=e=>{onlyMe=!onlyMe;e.currentTarget.setAttribute('aria-pressed',onlyMe);buildPool();if(onlyMe&&Q[cur]?.a!=='NowHere')show(pick());if($('#arch').classList.contains('on'))search();};
 /* ---------- modale di condivisione ---------- */
