@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- dati ---------- */
-let Q=[],pool=[],hist=[],cur=-1,onlyMe=false,startIdx=-1;
+let Q=[],pool=[],hist=[],cur=-1,startIdx=-1;
 const idxOfPath=p=>{const m=/-(\d+)\/?$/.exec(p);return m?Q.findIndex(q=>q.id===+m[1]):-1;};
 async function load(){
   const r=await fetch('/quotes.json');
@@ -21,7 +21,7 @@ async function load(){
   // atterraggio diretto su una goccia: la citazione è già nella pagina, niente intro
   if(startIdx>=0&&$('#intro').classList.contains('gone')){cur=startIdx;syncReel();}
 }
-function buildPool(){pool=Q.map((q,i)=>i).filter(i=>(onlyMe?Q[i].a==='NowHere':true)&&Q[i].t.length<=520);}
+function buildPool(){pool=Q.map((q,i)=>i).filter(i=>Q[i].t.length<=520);}
 const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
 /* ---------- citazione ---------- */
@@ -69,7 +69,7 @@ function show(i,push=true,url='push'){
 let shown=0,res=[];
 function search(){
   const f=fold($('#q').value.trim());
-  res=Q.map((q,i)=>i).filter(i=>(!onlyMe||Q[i].a==='NowHere')&&(!f||fold(Q[i].t+' '+Q[i].a).includes(f)));
+  res=Q.map((q,i)=>i).filter(i=>!f||fold(Q[i].t+' '+Q[i].a).includes(f));
   shown=0;$('#list').textContent='';more();
 }
 function more(){
@@ -82,7 +82,7 @@ function more(){
     b.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();toggleArch(false);show(i);};li.appendChild(b);ul.appendChild(li);
   });
   shown+=80;
-  $('#count').textContent=res.length+(res.length===1?' goccia':' gocce')+(onlyMe?' di NowHere':'');
+  $('#count').textContent=res.length+(res.length===1?' goccia':' gocce');
   if(shown<res.length){const li=document.createElement('li');li.id='moreli';const b=document.createElement('button');
     b.className='b main';b.id='more';b.textContent='Mostra altre';b.onclick=more;li.appendChild(b);ul.appendChild(li);}
 }
@@ -99,7 +99,6 @@ $('#next').onclick=()=>show(pick());
 $('#prev').onclick=()=>{if(hist.length)show(hist.pop(),false);};
 syncPrev();
 addEventListener('popstate',()=>{const i=idxOfPath(location.pathname);if(i>=0&&i!==cur&&$('#intro').classList.contains('gone'))show(i,false,'none');});
-$('#mine').onclick=e=>{onlyMe=!onlyMe;e.currentTarget.setAttribute('aria-pressed',onlyMe);buildPool();if(onlyMe&&Q[cur]?.a!=='NowHere')show(pick());if($('#arch').classList.contains('on'))search();};
 /* ---------- modale di condivisione ---------- */
 const shareURL=()=>location.origin+Q[cur].u;
 const shareText=q=>'“'+q.t+'”\n— '+q.a;
@@ -280,6 +279,6 @@ load().catch(e=>{$('#loading').textContent='Non riesco a raccogliere le gocce.';
 const burger=$('#burger'),menu=$('#menu');
 function menuOpen(on){menu.classList.toggle('open',on);burger.setAttribute('aria-expanded',on);}
 burger.onclick=e=>{e.stopPropagation();menuOpen(!menu.classList.contains('open'));};
-menu.addEventListener('click',e=>{if(e.target.closest('.mi')&&e.target.id!=='mine')menuOpen(false);});
+menu.addEventListener('click',e=>{if(e.target.closest('.mi'))menuOpen(false);});
 addEventListener('click',e=>{if(menu.classList.contains('open')&&!e.target.closest('#menu'))menuOpen(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape'){menuOpen(false);shareOpen(false);}});

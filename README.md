@@ -10,7 +10,6 @@ Una goccia di luce cade nel mare e da ogni increspatura affiora un pensiero.
 
 - Oceano 3D con [three.js](https://threejs.org): onde, increspature, plancton luminoso, luna e stelle
 - **Un'altra goccia**: la goccia cade e affiora una nuova citazione
-- **NowHere**: solo i pensieri originali di NowHere
 - **Archivio** con ricerca per parola o autore
 - **Reel**: video verticale 1080×1920 (15–60 s) da condividere su storie e reel; il testo lungo scorre come titoli di coda
 - Una pagina statica per ogni goccia e per ogni autore, con meta tag e dati strutturati (`Quotation`)
@@ -54,4 +53,4 @@ Cloudflare Pages: framework preset Astro, build command `npm run build`, output 
 
 ---
 
-Webmaster: Stefano Esposito (NowHere) · dal 1999
+By Stefano Esposito (NowHere) · dal 1999
