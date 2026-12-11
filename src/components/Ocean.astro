@@ -3,11 +3,12 @@ import { quotes } from '../lib/quotes.js';
 interface Props { quote?: { id: number; a: string; f: string; t: string } }
 const { quote } = Astro.props;
 const total = quotes.length;
+const direct = !!quote; // atterraggio diretto su una goccia: niente intro
 ---
 <canvas id="sea" aria-hidden="true"></canvas>
 <div class="veil"></div>
 
-<section id="intro">
+<section id="intro" class={direct ? 'gone' : undefined}>
   <div class="stack-top">
     <p class="dedica">Al tuo cuore, che è l'alfa-omega</p>
     {quote ? <p class="h1">L'Oceano <span>nella Goccia</span></p> : <h1>L'Oceano <span>nella Goccia</span></h1>}
@@ -15,15 +16,15 @@ const total = quotes.length;
     <button class="enter" id="enter" disabled>Entra</button>
     <span class="loading" id="loading">Raccolgo le gocce…</span>
   </div>
-  <p class="sign">Webmaster: <b>Stefano Esposito (NowHere)</b> · dal 1999</p>
+  <p class="sign">By <a href="/about/">Stefano Esposito (NowHere)</a> · dal 1999</p>
 </section>
 
-<main id="stage" aria-live="polite">
+<main id="stage" class={direct ? 'on' : undefined} aria-live="polite">
   <article id="quote">
     {quote ? (
       <>
         <h1 id="qt">{quote.t}</h1>
-        <p id="qa">— <a href={`/goccia/${(quote as any).as}/`}>{quote.a}</a>{quote.f && <span class="src"> ({quote.f})</span>}<span id="qn">goccia {quote.id} di {total}</span></p>
+        <p id="qa" class={quote.a === 'NowHere' ? 'on me' : 'on'}>— <a href={`/goccia/${(quote as any).as}/`}>{quote.a}</a>{quote.f && <span class="src"> ({quote.f})</span>}<span id="qn">goccia {quote.id} di {total}</span></p>
       </>
     ) : (
       <>
@@ -34,13 +35,26 @@ const total = quotes.length;
   </article>
 </main>
 
-<nav id="bar" aria-label="Controlli">
+<header id="top" class={direct ? 'on' : undefined}>
+  <a class="home" href="/" aria-label="L'Oceano nella Goccia, home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6.5 15.2 6.5 21.2a9.5 9.5 0 0 0 19 0C25.5 15.2 16 3 16 3z"/></svg>
+    <span>L'Oceano nella Goccia</span>
+  </a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  <nav id="menu" aria-label="Menu">
+    <button class="m" id="mine" aria-pressed="false" title="Solo i pensieri di NowHere">NowHere</button>
+    <button class="m" id="copy">Copia</button>
+    <button class="m" id="open">Archivio</button>
+    <a class="m" href="/about/">About</a>
+  </nav>
+</header>
+
+<nav id="bar" class={direct ? 'on' : undefined} aria-label="Gocce">
   <button class="b" id="prev" aria-label="Goccia precedente">←</button>
   <button class="b main" id="next">Un'altra goccia</button>
-  <button class="b" id="mine" aria-pressed="false" title="Solo i pensieri di NowHere">NowHere</button>
-  <button class="b" id="copy">Copia</button>
-  <button class="b" id="reel" hidden title="Video verticale per storie e reel">Reel</button>
-  <button class="b" id="open">Archivio</button>
+  <button class="b share" id="reel" hidden aria-label="Crea un reel da condividere" title="Crea un reel da condividere">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M6 11.5H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20.5h14a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 19 11.5h-1"/></svg>
+  </button>
 </nav>
 <div class="toast" id="toast">Copiata</div>
 

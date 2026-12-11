@@ -18,6 +18,8 @@ async function load(){
   $('#enter').disabled=false;
   buildPool();
   const id=+document.body.dataset.id||0;startIdx=id?Q.findIndex(q=>q.id===id):-1;
+  // atterraggio diretto su una goccia: la citazione è già nella pagina, niente intro
+  if(startIdx>=0&&$('#intro').classList.contains('gone')){cur=startIdx;syncReel();}
 }
 function buildPool(){pool=Q.map((q,i)=>i).filter(i=>(onlyMe?Q[i].a==='NowHere':true)&&Q[i].t.length<=520);}
 const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -83,7 +85,7 @@ function toggleArch(on){$('#arch').classList.toggle('on',on);$('#arch').setAttri
 
 /* ---------- eventi ---------- */
 function enter(){
-  $('#intro').classList.add('gone');$('#stage').classList.add('on');$('#bar').classList.add('on');
+  $('#intro').classList.add('gone');$('#stage').classList.add('on');$('#bar').classList.add('on');$('#top').classList.add('on');
   sea&&sea.dive();
   if(startIdx>=0)show(startIdx,false,'none');else show(pick(),false,'replace');
 }
@@ -202,8 +204,8 @@ async function makeEncoder(cv){
 $('#reel').onclick=async()=>{
   if(recBusy||!sea||cur<0||!fitsReel(Q[cur]))return;recBusy=true;
   const q=Q[cur],pill=$('#recpill');
-  pill.hidden=false;pill.textContent='● Preparo la scena…';$('#bar').classList.add('busy');
-  const fail=()=>{recBusy=false;pill.hidden=true;$('#bar').classList.remove('busy');
+  pill.hidden=false;pill.textContent='● Preparo la scena…';document.body.classList.add('rec');
+  const fail=()=>{recBusy=false;pill.hidden=true;document.body.classList.remove('rec');
     $('#toast').textContent='Registrazione non disponibile qui';$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),2000);};
   try{await document.fonts.load('italic 60px "Cormorant Garamond"');await document.fonts.load('500 46px "Cormorant Garamond"');}catch(e){}
   const P=plan(q),cache=cacheText(P.L),T=P.T;
@@ -213,7 +215,7 @@ $('#reel').onclick=async()=>{
   let t0=null,tc=0,reveal=null,dropped=false,done=false;
   const finish=async()=>{
     let blob;try{blob=await enc.stop();}catch(e){console.log(e);return fail();}
-    pill.hidden=true;$('#bar').classList.remove('busy');recBusy=false;recBlob=blob;
+    pill.hidden=true;document.body.classList.remove('rec');recBusy=false;recBlob=blob;
     recName='oceano-nella-goccia-'+q.id+(blob.type.includes('mp4')?'.mp4':'.webm');
     if(recURL)URL.revokeObjectURL(recURL);recURL=URL.createObjectURL(recBlob);
     $('#recshare').hidden=!canShareFile();
@@ -246,6 +248,14 @@ $('#recsave').onclick=()=>{
 
 /* ---------- oceano 3D ---------- */
 let sea=null;
-try{sea=makeSea($('#sea'),reduce);}catch(e){console.log('WebGL non disponibile',e);}
+try{sea=makeSea($('#sea'),reduce);if($('#intro').classList.contains('gone'))sea.dive(true);}catch(e){console.log('WebGL non disponibile',e);}
 
 load().catch(e=>{$('#loading').textContent='Non riesco a raccogliere le gocce.';console.log(e);});
+
+/* ---------- menu (hamburger su mobile) ---------- */
+const burger=$('#burger'),menu=$('#menu');
+function menuOpen(on){menu.classList.toggle('open',on);burger.setAttribute('aria-expanded',on);}
+burger.onclick=e=>{e.stopPropagation();menuOpen(!menu.classList.contains('open'));};
+menu.addEventListener('click',e=>{if(e.target.closest('.m')&&e.target.id!=='mine')menuOpen(false);});
+addEventListener('click',e=>{if(menu.classList.contains('open')&&!e.target.closest('#menu'))menuOpen(false);});
+addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false);});

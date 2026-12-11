@@ -138,7 +138,7 @@ export function makeSea(cv,reduce){
   }
   frame();
   return{
-    dive(){camGoal=1;},
+    dive(now){camGoal=1;if(now)camT=1;},
     async startRec(w,h,cb){const R2=new T.WebGLRenderer({canvas:document.createElement('canvas'),antialias:true});
       R2.setPixelRatio(1);R2.setSize(w,h,false);const C2=new T.PerspectiveCamera(64,w/h,.1,200);
       C2.position.copy(camB);C2.lookAt(lookB);R2.compile(S,C2);R2.render(S,C2);

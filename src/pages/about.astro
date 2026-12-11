@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { quotes, authors } from '../lib/quotes.js';
+const total = quotes.length;
+const mine = quotes.filter((q) => q.a === 'NowHere').length;
+const nAuthors = authors().length;
+const ARCHIVE_HOME = 'https://web.archive.org/web/20070913043557/http://it.geocities.com/nowhereblo/index.htm';
+const ARCHIVE_PAGE = 'https://web.archive.org/web/20070910092520/http://it.geocities.com/nowhereblo/Oceano.htm';
+---
+<Base title="About · L'Oceano nella Goccia" description="Come è nata L'Oceano nella Goccia: citazioni raccolte da Stefano Esposito (NowHere) dal 1999, pubblicate su GeoCities e rinate nel 2026." scroll>
+  <main class="page about">
+    <a class="back" href="/">← Torna all'oceano</a>
+    <h1>Come è nata questa raccolta</h1>
+
+    <p>Ho cominciato a raccogliere queste gocce nel 1999. Ogni volta che una frase mi colpiva, in un libro che stavo leggendo o su un sito che visitavo, la ricopiavo in un file Word.</p>
+    <p>Anno dopo anno il file è cresciuto fino a diventare enorme: mistici, filosofi, poeti, saggi d'Oriente e d'Occidente, e in mezzo anche qualche pensiero mio, firmato NowHere. A quel punto ho deciso di pubblicarlo su GeoCities, con il titolo <em>L'Oceano nella Goccia</em>.</p>
+    <p>La prima copia salvata da archive.org è del settembre 2007, ma probabilmente il sito era online già da prima, intorno al 2006.</p>
+
+    <figure>
+      <img src="/img/geocities-2007.webp" width="1200" height="568" alt="La pagina delle citazioni di L'Oceano nella Goccia su GeoCities nel 2007: testo bianco su uno sfondo d'acqua blu" loading="lazy">
+      <figcaption>La pagina delle citazioni su GeoCities, settembre 2007.</figcaption>
+    </figure>
+
+    <ul class="links">
+      <li><a href={ARCHIVE_HOME} rel="noopener">Il sito originale su archive.org <small>it.geocities.com/nowhereblo · settembre 2007</small></a></li>
+      <li><a href={ARCHIVE_PAGE} rel="noopener">La pagina delle citazioni <small>Oceano.htm · settembre 2007</small></a></li>
+    </ul>
+
+    <h2>Oggi</h2>
+    <p>Nel 2026 la raccolta è rinata qui: {total} gocce di {nAuthors} autori, {mine} delle quali sono pensieri di NowHere, in un oceano notturno da attraversare una goccia alla volta.</p>
+
+    <ul class="links">
+      <li><a href="/goccia/nowhere/">I pensieri di NowHere <small>{mine} gocce</small></a></li>
+      <li><a href="/goccia/">Tutti gli autori <small>{nAuthors} autori</small></a></li>
+    </ul>
+
+    <p class="meta sign-off">Stefano Esposito (NowHere)</p>
+  </main>
+</Base>
