@@ -23,7 +23,7 @@ const direct = !!quote; // atterraggio diretto su una goccia: niente intro
   <article id="quote">
     {quote ? (
       <>
-        <h1 id="qt">{quote.t}</h1>
+        <h1 id="qt" class={quote.t.length < 110 ? 's' : quote.t.length < 300 ? 'm' : 'l'}>{quote.t}</h1>
         <p id="qa" class={quote.a === 'NowHere' ? 'on me' : 'on'}>— <a href={`/goccia/${(quote as any).as}/`}>{quote.a}</a>{quote.f && <span class="src"> ({quote.f})</span>}<span id="qn">goccia {quote.id} di {total}</span></p>
       </>
     ) : (
@@ -39,9 +39,9 @@ const direct = !!quote; // atterraggio diretto su una goccia: niente intro
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
   <nav id="menu" aria-label="Menu">
     <a class="mi" href="/">Home</a>
-    <button class="mi" id="mine" aria-pressed="false" title="Solo i pensieri di NowHere">NowHere</button>
-    <button class="mi" id="open">Archivio</button>
     <a class="mi" href="/about/">About</a>
+    <button class="mi" id="open">Archivio</button>
+    <button class="mi" id="mine" aria-pressed="false" title="Solo i pensieri di NowHere">NowHere</button>
   </nav>
 </header>
 

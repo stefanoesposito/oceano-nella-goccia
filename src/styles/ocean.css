@@ -45,7 +45,6 @@ button{cursor:pointer}
 @keyframes rise{to{opacity:1;filter:blur(0);transform:none}}
 #qa{margin:18px 0 0;font-size:20px;color:var(--glow);letter-spacing:.04em;opacity:0;transition:opacity 1.2s .6s}
 #qa.on{opacity:1}
-#qa.me{color:#e8d98a}
 #qn{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
 #bar{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;
   width:max-content;max-width:calc(100vw - 24px);padding:8px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);
@@ -78,7 +77,6 @@ button{cursor:pointer}
 #list a,#list button{display:block;width:100%;text-align:left;padding:12px 10px;border:0;border-bottom:1px solid rgba(139,230,255,.1);background:transparent;font-size:17px;line-height:1.4}
 #list a:hover,#list button:hover{background:rgba(139,230,255,.07)}
 #list i{display:block;margin-top:4px;font-size:15px;color:var(--glow);font-style:normal}
-#list i.me{color:#e8d98a}
 #more{margin:12px auto;display:block}
 .empty{padding:24px 10px;color:var(--mute);font-style:italic}
 #list a{color:inherit;text-decoration:none}

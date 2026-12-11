@@ -174,7 +174,7 @@ function drawFrame(g,lx,P,cache,q,t){
   const off=dist?Math.min(Math.max((t-2)*SPEED,0),dist):0;
   lx.clearRect(0,0,RW,RH);lx.globalAlpha=1;lx.drawImage(cache,0,-off);
   lx.textBaseline='alphabetic';lx.lineJoin='round';lx.textAlign='center';
-  glyph(lx,'— '+q.a,RW/2,L.authorY+46-off,1,'500 46px '+SERIF,q.a==='NowHere'?'#e8d98a':'#8be6ff',6);
+  glyph(lx,'— '+q.a,RW/2,L.authorY+46-off,1,'500 46px '+SERIF,'#8be6ff',6);
   lx.textAlign='left';lx.globalAlpha=1;
   if(dist){lx.save();lx.globalCompositeOperation='destination-in';
     const gr=lx.createLinearGradient(0,0,0,RH),s=v=>v/RH;
