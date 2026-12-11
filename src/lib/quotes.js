@@ -12,7 +12,9 @@ export function authors() {
     if (!map.has(q.as)) map.set(q.as, { slug: q.as, name: q.a, quotes: [] });
     map.get(q.as).quotes.push(q);
   }
-  return [...map.values()].sort((x, y) => x.name.localeCompare(y.name, 'it'));
+  // i "titoli" tra virgolette (es. le sigle dei cartoni) vanno in fondo, dopo gli autori veri
+  const titled = (n) => /^[“"«]/.test(n);
+  return [...map.values()].sort((x, y) => titled(x.name) - titled(y.name) || x.name.localeCompare(y.name, 'it'));
 }
 
 export const excerpt = (t, n = 155) => {
