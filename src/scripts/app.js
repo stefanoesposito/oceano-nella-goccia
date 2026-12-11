@@ -39,7 +39,10 @@ function render(i){
       s.style.animationDelay=Math.min(k++*0.06,2.4)+'s';qt.appendChild(s);
     });
   });
-  qa.textContent='— '+q.a;
+  // autore cliccabile: porta all'elenco delle sue gocce (/goccia/<autore>/)
+  qa.textContent='— ';
+  const al=document.createElement('a');al.href=q.u.split('/').slice(0,3).join('/')+'/';al.textContent=q.a;qa.appendChild(al);
+  if(q.f){const sr=document.createElement('span');sr.className='src';sr.textContent=' ('+q.f+')';qa.appendChild(sr);}
   const num=document.createElement('span');num.id='qn';num.textContent='goccia '+q.id+' di '+Q.length;qa.appendChild(num);
   qa.classList.toggle('me',q.a==='NowHere');
   requestAnimationFrame(()=>qa.classList.add('on'));
