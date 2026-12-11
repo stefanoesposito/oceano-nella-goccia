@@ -94,12 +94,30 @@ $('#next').onclick=()=>show(pick());
 $('#prev').onclick=()=>{if(hist.length)show(hist.pop(),false);};
 addEventListener('popstate',()=>{const i=idxOfPath(location.pathname);if(i>=0&&i!==cur&&$('#intro').classList.contains('gone'))show(i,false,'none');});
 $('#mine').onclick=e=>{onlyMe=!onlyMe;e.currentTarget.setAttribute('aria-pressed',onlyMe);buildPool();if(onlyMe&&Q[cur]?.a!=='NowHere')show(pick());if($('#arch').classList.contains('on'))search();};
-$('#copy').onclick=async()=>{const q=Q[cur];if(!q)return;try{await navigator.clipboard.writeText(q.t+'\n— '+q.a);$('#toast').textContent='Copiata';}catch(e){$('#toast').textContent='Copia non disponibile qui';}
-  $('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),1600);};
+/* ---------- modale di condivisione ---------- */
+const shareURL=()=>location.origin+Q[cur].u;
+const shareText=q=>'“'+q.t+'”\n— '+q.a;
+function toast(s){$('#toast').textContent=s;$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),1800);}
+function shareOpen(on){
+  if(on){const q=Q[cur];if(!q)return;const x=q.t.replace(/\s+/g,' ');
+    $('#shareq').textContent='“'+(x.length>140?x.slice(0,139)+'…':x)+'” — '+q.a;
+    $('#sharenative').hidden=!navigator.share;syncReel();}
+  $('#sharebox').hidden=!on;if(on)$('#shareclose').focus();
+}
+$('#shareBtn').onclick=()=>shareOpen(true);
+$('#shareclose').onclick=()=>shareOpen(false);
+$('#sharebox').addEventListener('click',e=>{if(e.target.id==='sharebox')shareOpen(false);});
+$('#sharenative').onclick=async()=>{const q=Q[cur];if(!q)return;
+  try{await navigator.share({title:"L'Oceano nella Goccia",text:shareText(q),url:shareURL()});shareOpen(false);}catch(e){}};
+$('#copy').onclick=async()=>{const q=Q[cur];if(!q)return;shareOpen(false);
+  try{await navigator.clipboard.writeText(shareText(q)+'\n'+shareURL());toast('Copiata');}catch(e){toast('Copia non disponibile qui');}};
+$('#reel').addEventListener('click',()=>shareOpen(false));
 $('#open').onclick=()=>toggleArch(true);
 $('#close').onclick=()=>toggleArch(false);
 let st;$('#q').oninput=()=>{clearTimeout(st);st=setTimeout(search,160);};
 addEventListener('keydown',e=>{
+  if(!$('#sharebox').hidden||!$('#recbox').hidden)return;
+  if(e.key===' '&&/^(BUTTON|A)$/.test(e.target.tagName))return;
   if(e.target.tagName==='INPUT'){if(e.key==='Escape')toggleArch(false);return;}
   if($('#intro').classList.contains('gone')){
     if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();show(pick());}
@@ -258,4 +276,4 @@ function menuOpen(on){menu.classList.toggle('open',on);burger.setAttribute('aria
 burger.onclick=e=>{e.stopPropagation();menuOpen(!menu.classList.contains('open'));};
 menu.addEventListener('click',e=>{if(e.target.closest('.m')&&e.target.id!=='mine')menuOpen(false);});
 addEventListener('click',e=>{if(menu.classList.contains('open')&&!e.target.closest('#menu'))menuOpen(false);});
-addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false);});
+addEventListener('keydown',e=>{if(e.key==='Escape'){menuOpen(false);shareOpen(false);}});

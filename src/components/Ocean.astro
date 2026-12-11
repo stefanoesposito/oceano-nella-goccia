@@ -36,14 +36,10 @@ const direct = !!quote; // atterraggio diretto su una goccia: niente intro
 </main>
 
 <header id="top" class={direct ? 'on' : undefined}>
-  <a class="home" href="/" aria-label="L'Oceano nella Goccia, home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6.5 15.2 6.5 21.2a9.5 9.5 0 0 0 19 0C25.5 15.2 16 3 16 3z"/></svg>
-    <span>L'Oceano nella Goccia</span>
-  </a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
   <nav id="menu" aria-label="Menu">
+    <a class="m" href="/">Home</a>
     <button class="m" id="mine" aria-pressed="false" title="Solo i pensieri di NowHere">NowHere</button>
-    <button class="m" id="copy">Copia</button>
     <button class="m" id="open">Archivio</button>
     <a class="m" href="/about/">About</a>
   </nav>
@@ -52,11 +48,24 @@ const direct = !!quote; // atterraggio diretto su una goccia: niente intro
 <nav id="bar" class={direct ? 'on' : undefined} aria-label="Gocce">
   <button class="b" id="prev" aria-label="Goccia precedente">←</button>
   <button class="b main" id="next">Un'altra goccia</button>
-  <button class="b share" id="reel" hidden aria-label="Crea un reel da condividere" title="Crea un reel da condividere">
+  <button class="b share" id="shareBtn" aria-label="Condividi questa goccia" title="Condividi questa goccia" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M6 11.5H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20.5h14a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 19 11.5h-1"/></svg>
   </button>
 </nav>
 <div class="toast" id="toast">Copiata</div>
+
+<div id="sharebox" hidden role="dialog" aria-modal="true" aria-labelledby="sharetitle">
+  <div class="card">
+    <p class="st" id="sharetitle">Condividi questa goccia</p>
+    <p class="sq" id="shareq"></p>
+    <div class="col">
+      <button class="b main" id="sharenative" hidden>Condividi</button>
+      <button class="b main" id="copy">Copia testo e link</button>
+      <button class="b main" id="reel" hidden>Crea un reel</button>
+      <button class="b" id="shareclose">Chiudi</button>
+    </div>
+  </div>
+</div>
 
 <div id="recpill" hidden aria-live="polite"></div>
 <div id="recbox" hidden role="dialog" aria-modal="true" aria-label="Il tuo reel">
