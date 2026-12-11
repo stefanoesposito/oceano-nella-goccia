@@ -165,14 +165,14 @@ function drawFrame(g,lx,P,cache,q,rt,t){
       gr.addColorStop(s(BOT-50),'#000');gr.addColorStop(s(BOT+60),'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0)');
       lx.fillStyle=gr;lx.fillRect(0,0,RW,RH);lx.restore();}
   }
-  g.globalAlpha=1;g.drawImage(lx.canvas,0,0);
+  // niente nero: alla fine testo e firma svaniscono sul mare, così l'ultimo fotogramma ritorna come il primo (loop)
+  const out=Math.min(Math.max((T-.2-t)/1.2,0),1);
+  g.globalAlpha=out;g.drawImage(lx.canvas,0,0);g.globalAlpha=1;
   g.save();g.textBaseline='alphabetic';g.lineJoin='round';g.textAlign='center';
-  const sp=Math.min(Math.max((t-(T-5))/1.5,0),1);
+  const sp=Math.min(Math.max((t-(T-5))/1.5,0),1)*out;
   glyph(g,"L'Oceano nella Goccia",RW/2,RH-190,sp,'italic 54px '+SERIF,'#dfe7f2',6);
   glyph(g,'pensieri raccolti da NowHere dal 1999',RW/2,RH-135,sp*.85,'30px '+SERIF,'#9fb3cc',5);
   g.restore();
-  const fade=Math.max(1-t/.6,0)+Math.max((t-(T-.6))/.6,0);
-  if(fade>0){g.globalAlpha=1;g.fillStyle='rgba(3,11,26,'+Math.min(fade,1)+')';g.fillRect(0,0,RW,RH);}
 }
 function fitsReel(q){return !!q&&plan(q).ok;}
 function syncReel(){$('#reel').hidden=!(dl&&cur>=0&&fitsReel(Q[cur]));}
