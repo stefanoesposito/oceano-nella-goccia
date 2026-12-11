@@ -147,3 +147,4 @@ html{background:#030b1a}
 #sharebox .sq{margin:0 0 18px;font-style:italic;color:var(--mute);font-size:17px;line-height:1.4;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #sharebox .col{display:flex;flex-direction:column;gap:8px}
 #sharebox .b{width:100%;min-height:48px;font-size:18px}
+.about .mail{color:var(--glow);text-decoration:none;overflow-wrap:anywhere}
