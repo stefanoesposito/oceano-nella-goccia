@@ -274,6 +274,6 @@ load().catch(e=>{$('#loading').textContent='Non riesco a raccogliere le gocce.';
 const burger=$('#burger'),menu=$('#menu');
 function menuOpen(on){menu.classList.toggle('open',on);burger.setAttribute('aria-expanded',on);}
 burger.onclick=e=>{e.stopPropagation();menuOpen(!menu.classList.contains('open'));};
-menu.addEventListener('click',e=>{if(e.target.closest('.m')&&e.target.id!=='mine')menuOpen(false);});
+menu.addEventListener('click',e=>{if(e.target.closest('.mi')&&e.target.id!=='mine')menuOpen(false);});
 addEventListener('click',e=>{if(menu.classList.contains('open')&&!e.target.closest('#menu'))menuOpen(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape'){menuOpen(false);shareOpen(false);}});
